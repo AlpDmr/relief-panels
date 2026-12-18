@@ -8,13 +8,15 @@ mod panel;
 
 wit_bindgen::generate!({ path: "wit", world: "command-dialog-plugin" });
 
-use craft::plugin::commands;
 use craft::plugin::types::{CommandFailure, FieldFailure, PluginError};
+use craft::plugin::{commands, control};
 use exports::craft::plugin::{dialog_provider, entry};
-use facets::Facets;
-use fins::Fins;
-use panel::{Error, Host};
+use panel::{Error, Host, Layout, merged};
 use serde_json::{Value, json};
+
+/// The most facets, and points on fins' front edges, whose figures fit in a hint's budget.
+const MAX_HINT_FACETS: usize = 1460;
+const MAX_HINT_POINTS: usize = 19_200;
 
 struct Plugin;
 
@@ -23,13 +25,19 @@ impl entry::Guest for Plugin {
         let params = parse(&params)?;
         let mut app = App::default();
         let made = match entry.as_str() {
-            "facets" => Facets::read(&params).and_then(|relief| Ok((relief.build(&mut app)?, relief.report()))),
-            "fins" => Fins::read(&params).and_then(|fins| Ok((fins.build(&mut app)?, fins.report()))),
+            "facets" | "facet-wall" => layout(&entry, &params).and_then(|layout| {
+                let relief = facets::Plan::read(&params, layout)?.lattice()?;
+                Ok((relief.build(&mut app)?, merged(layout.report(), relief.report())))
+            }),
+            "fins" | "fin-wall" => layout(&entry, &params).and_then(|layout| {
+                let fins = fins::Plan::read(&params, layout)?.fins();
+                Ok((fins.build(&mut app)?, merged(layout.report(), fins.report())))
+            }),
             _ => return Err(no_entry(&entry)),
         };
         match made {
-            Ok((body, mut report)) => {
-                report["body"] = json!(body);
+            Ok((bodies, mut report)) => {
+                report["bodies"] = json!(bodies);
                 Ok(report.to_string())
             }
             Err(error) => Err(app.refused.unwrap_or_else(|| plugin_error(error))),
@@ -40,9 +48,18 @@ impl entry::Guest for Plugin {
 impl dialog_provider::Guest for Plugin {
     fn update_fields(entry: String, values: String) -> Result<String, PluginError> {
         let params = parse(&values)?;
+        // Hints have a small budget: the figures of a large wall wait for its report.
         let hints = match entry.as_str() {
-            "facets" => Facets::read(&params).map(|relief| relief.hints()),
-            "fins" => Fins::read(&params).map(|fins| fins.hints()),
+            "facets" | "facet-wall" => layout(&entry, &params).and_then(|layout| {
+                let plan = facets::Plan::read(&params, layout)?;
+                let hints = if plan.facets() > MAX_HINT_FACETS { plan.hints() } else { plan.lattice()?.hints() };
+                Ok(if layout.upright() { merged(layout.hints(), hints) } else { hints })
+            }),
+            "fins" | "fin-wall" => layout(&entry, &params).and_then(|layout| {
+                let plan = fins::Plan::read(&params, layout)?;
+                let hints = if plan.points() > MAX_HINT_POINTS { plan.hints() } else { plan.fins().hints() };
+                Ok(if layout.upright() { merged(layout.hints(), hints) } else { hints })
+            }),
             _ => return Err(no_entry(&entry)),
         };
         // A value that cannot be built says why under its own field, before anyone presses Create.
@@ -53,6 +70,11 @@ impl dialog_provider::Guest for Plugin {
         }
         .to_string())
     }
+}
+
+/// The panels an entry makes: one, or a wall of them.
+fn layout(entry: &str, params: &Value) -> panel::Result<Layout> {
+    if entry.ends_with("-wall") { Layout::wall(params) } else { Layout::single(params) }
 }
 
 /// The open design. Keeps SolidCraft's own error when a command is refused.
@@ -68,6 +90,10 @@ impl Host for App {
             Error::Host(format!("{command} was refused"))
         })?;
         serde_json::from_str(&reply).map_err(|e| Error::Host(format!("{command} gave no JSON reply: {e}")))
+    }
+
+    fn progress(&mut self, done: f64, step: &str) {
+        control::progress(done as f32, step);
     }
 }
 

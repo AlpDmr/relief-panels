@@ -1,17 +1,23 @@
 # Relief Panels
 
 A [SolidCraft](https://github.com/tangency-labs/solidcraft) plugin that makes wall panels whose
-pattern follows a point you place. Each panel is one closed solid, lying flat with its back on
-Z 0 and its relief facing up.
+pattern follows a point you place, one at a time or as a whole wall. Each panel is one closed solid.
 
 | Command | What it makes |
 |---|---|
 | **Faceted Relief** | A lattice of flat triangles, raised or recessed, whose cells crowd together around a centre. The rim stays straight. |
 | **Wave Fins** | Upright fins on a solid back. Their front edges sway with rings that spread from one or two centres. |
+| **Faceted Wall** | The faceted relief over a whole wall, divided into panels. |
+| **Fin Wall** | The wave fins over a whole wall, divided into panels. |
 
-Both are in the **Model** ribbon tab's **Plugins** group; when the group is full, open its menu and
-choose **Relief Panels**. The form's **Preview** shows the panel while you change its values. The
-sketches a panel is built from are kept, hidden, in one Browser group.
+A single panel lies flat, its back on Z 0 and its relief facing up. A wall stands on the ground with
+its back at Y 0 and its relief facing the front. Its panels are equal, each a body of its own, with a
+joint between them; the pattern runs on from panel to panel.
+
+They are in the **Model** ribbon tab's **Plugins** group; when the group is full, open its menu and
+choose **Relief Panels**. The form's **Preview** shows a single panel while you change
+its values. A wall has no preview: it shows its progress while it is built, and you can cancel it.
+The sketches a panel is built from are kept, hidden, in one Browser group per panel.
 
 ## Figures for the workshop
 
@@ -21,17 +27,21 @@ The form shows these under its fields as you type:
   overall thickness.
 - **Wave Fins:** the thinnest place of a leaning fin, the narrowest gap between fins, the deepest fin
   and the overall thickness. The thinnest place is an estimate, to about a tenth of a millimetre.
+- **Walls:** the number of panels and their size as well. For a large wall the form leaves out the
+  figures that take long to work out; the reply has them all.
 
-Programs that run the commands get the same figures in the reply, with the panel's area and volume.
+Programs that run the commands get the same figures in the reply, with the area and volume.
 
 ## Limits
 
-- One run builds at most 40 fins. The most cells depend on the panel's proportions: 19 across on a
+- A panel has at most 40 fins. The most cells depend on the panel's proportions: 17 across on a
   1200 × 2400 mm panel. A value over the limit is refused, and the message names the most that fits.
 - Fins never touch, even at full sway: the sway is a share of the free space between them.
-- A default panel takes about 3 to 5 seconds to build, and so does its preview.
+- A wall has at most 24 panels, 12 across and 6 up.
+- A default panel takes about 3 to 5 seconds to build, and so does its preview. A wall of three takes
+  10 to 25 seconds, and one of 24 fin panels took about three minutes.
 
-The plugin needs SolidCraft 0.66 or later. It reads and writes no files and has no network access.
+The plugin needs SolidCraft 0.67 or later. It reads and writes no files and has no network access.
 
 ## Build
 

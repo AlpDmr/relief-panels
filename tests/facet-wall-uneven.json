@@ -1,0 +1,20 @@
+{
+  "entry": "facet-wall",
+  "description": "Two rows of panels, strong pull and an odd number of cells.",
+  "params": {
+    "panels_up": 2,
+    "height": 4800,
+    "cells": 9,
+    "pull": 85,
+    "reach": 3000,
+    "depth": 100,
+    "centre_x": 34,
+    "centre_y": 52,
+    "form": "recesses"
+  },
+  "expect": {
+    "model": {
+      "body_count": 6
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "entry": "fin-wall",
+  "description": "Four small panels, two by two, without a joint.",
+  "params": {
+    "width": 600,
+    "height": 600,
+    "panels_across": 2,
+    "panels_up": 2,
+    "joint": 0,
+    "fins": 6,
+    "thickness": 8,
+    "depth": 30
+  },
+  "expect": {
+    "model": {
+      "body_count": 4
+    }
+  }
+}

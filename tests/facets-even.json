@@ -1,0 +1,13 @@
+{
+  "entry": "facets",
+  "description": "Facets away from the centre that lie in almost one plane, which SolidCraft lists twice.",
+  "params": {
+    "cells": 9,
+    "reach": 200
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}

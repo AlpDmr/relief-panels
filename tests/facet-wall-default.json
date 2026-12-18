@@ -1,0 +1,10 @@
+{
+  "entry": "facet-wall",
+  "description": "Three panels of one continuous relief.",
+  "params": {},
+  "expect": {
+    "model": {
+      "body_count": 3
+    }
+  }
+}

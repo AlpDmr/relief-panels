@@ -1,0 +1,10 @@
+{
+  "entry": "fin-wall",
+  "description": "Three panels of fins side by side.",
+  "params": {},
+  "expect": {
+    "model": {
+      "body_count": 3
+    }
+  }
+}
