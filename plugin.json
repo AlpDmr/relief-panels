@@ -1,7 +1,7 @@
 {
   "id": "relief-panels",
   "name": "Relief Panels",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Makes wall panels, and whole walls of them, whose pattern follows a point you place: faceted reliefs and wave fins, as solids.",
   "min_host_version": "0.67.0",
   "capabilities": [
@@ -340,7 +340,7 @@
             },
             "joint": {
               "type": "number",
-              "title": "Joint",
+              "title": "Gap between panels",
               "default": 3,
               "minimum": 0,
               "maximum": 100,
@@ -486,7 +486,7 @@
             },
             "joint": {
               "type": "number",
-              "title": "Joint",
+              "title": "Gap between panels",
               "default": 3,
               "minimum": 0,
               "maximum": 100,

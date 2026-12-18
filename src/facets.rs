@@ -10,8 +10,6 @@ use crate::panel::{Builder, Error, Host, Layout, MAX_COMMANDS, Point, Result, Si
 /// SolidCraft looks for a sketch's flat outlines in at most 256 planes, one for each pair of lines
 /// that meet. A chain of n triangles, corner to corner, has fewer than 5n.
 const PLANES_PER_SKETCH: usize = 250;
-/// How much of its distance to a joint a point may close in by.
-const JOINT_PULL: f64 = 0.6;
 
 /// The checked values of a form, before the lattice is worked out.
 pub struct Plan {
@@ -64,36 +62,43 @@ impl Plan {
         json!({"cells": {"hint": format!("{} facets", self.facets())}})
     }
 
-    /// A lattice point before it is raised.
-    fn flat(&self, i: usize, j: usize) -> [f64; 2] {
+    /// The lattice points of all the panels, row by row, before they are raised.
+    fn flat(&self) -> Vec<[f64; 2]> {
         let Layout { size, across, up, .. } = self.layout;
         let [n, m] = self.cells;
-        let p = [size.width * i as f64 / (n * across) as f64, size.height * j as f64 / (m * up) as f64];
-        if i == 0 || j == 0 || i == n * across || j == m * up {
-            return p;
+        let (columns, rows) = (n * across, m * up);
+        let mut free = Vec::with_capacity((columns + 1) * (rows + 1));
+        for j in 0..=rows {
+            for i in 0..=columns {
+                let p = [size.width * i as f64 / columns as f64, size.height * j as f64 / rows as f64];
+                let rim = i == 0 || j == 0 || i == columns || j == rows;
+                free.push(if rim { p } else { slide(p, self.centre, size, self.reach, self.pull) });
+            }
         }
-        let to = slide(p, self.centre, size, self.reach, self.pull);
+        // Each row and each column is stretched evenly between two joints, so the panels keep
+        // straight edges and their points keep their order.
+        let at = |i: usize, j: usize| free[j * (columns + 1) + i];
         let panel = self.layout.panel();
-        // Points on a joint only slide along it, so both panels keep a straight edge and the same
-        // points on it. Near a joint they close in on it by a share of their distance at most.
-        let hold = |p: f64, to: f64, panel: f64, panels: usize| {
-            let joint = (p / panel).round().clamp(1.0, (panels - 1).max(1) as f64) * panel;
-            let room = if panels == 1 { f64::INFINITY } else { (p - joint).abs() * JOINT_PULL };
-            p + (to - p).clamp(-room, room)
-        };
-        let x = if i.is_multiple_of(n) { p[0] } else { hold(p[0], to[0], panel.width, across) };
-        let y = if j.is_multiple_of(m) { p[1] } else { hold(p[1], to[1], panel.height, up) };
-        [x, y]
+        let fit = |v: f64, from: f64, to: f64, k: usize, length: f64| (k as f64 + (v - from) / (to - from)) * length;
+        let mut flat = Vec::with_capacity(free.len());
+        for j in 0..=rows {
+            for i in 0..=columns {
+                let (k, l) = ((i / n).min(across - 1), (j / m).min(up - 1));
+                let p = at(i, j);
+                flat.push([
+                    fit(p[0], at(k * n, j)[0], at((k + 1) * n, j)[0], k, panel.width),
+                    fit(p[1], at(i, l * m)[1], at(i, (l + 1) * m)[1], l, panel.height),
+                ]);
+            }
+        }
+        flat
     }
 
     pub fn lattice(self) -> Result<Facets> {
         let size = self.layout.size;
         let (across, up) = (self.cells[0] * self.layout.across, self.cells[1] * self.layout.up);
         let at = |i: usize, j: usize| j * (across + 1) + i;
-        let mut flat = Vec::with_capacity((across + 1) * (up + 1));
-        for j in 0..=up {
-            flat.extend((0..=across).map(|i| self.flat(i, j)));
-        }
+        let flat = self.flat();
         let span = |a: usize, b: usize| length(flat[a][0] - flat[b][0], flat[a][1] - flat[b][1]);
         let (mut smallest, mut largest, mut deepest) = (f64::INFINITY, 0.0_f64, 0.0_f64);
         let mut points: Vec<Point> = flat.iter().map(|p| [p[0], p[1], 0.0]).collect();
