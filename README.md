@@ -30,7 +30,7 @@ Programs that run the commands get the same figures in the reply, with the panel
 - Fins never touch, even at full sway: the sway is a share of the free space between them.
 - A default panel takes about 3 to 5 seconds to build, and so does its preview.
 
-The plugin needs SolidCraft 0.67 or later. It reads and writes no files and has no network access.
+The plugin needs SolidCraft 0.66 or later. It reads and writes no files and has no network access.
 
 ## Build
 
