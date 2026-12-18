@@ -1,0 +1,19 @@
+{
+  "entry": "fins",
+  "description": "Without sway or waves near by, fins on a small panel.",
+  "params": {
+    "width": 200,
+    "height": 100,
+    "back": 4,
+    "fins": 3,
+    "thickness": 8,
+    "depth": 20,
+    "sway": 0,
+    "wave": 10000
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}

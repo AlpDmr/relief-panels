@@ -1,0 +1,10 @@
+{
+  "entry": "facets",
+  "description": "The form's defaults make one solid of 1,024 facets.",
+  "params": {},
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}

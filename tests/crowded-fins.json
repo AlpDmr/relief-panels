@@ -1,0 +1,11 @@
+{
+  "entry": "fins",
+  "description": "Fins too thick for their count are refused at their field.",
+  "params": {
+    "thickness": 40
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "too little space"
+  }
+}

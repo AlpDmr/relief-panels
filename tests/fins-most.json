@@ -1,0 +1,14 @@
+{
+  "entry": "fins",
+  "description": "The most fins, full sway and one centre.",
+  "params": {
+    "fins": 40,
+    "sway": 100,
+    "second": false
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "entry": "facets",
+  "description": "Recesses on a small panel, close to the corner.",
+  "params": {
+    "width": 300,
+    "height": 200,
+    "back": 5,
+    "cells": 9,
+    "centre_x": 5,
+    "centre_y": 95,
+    "reach": 80,
+    "pull": 85,
+    "form": "recesses"
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}

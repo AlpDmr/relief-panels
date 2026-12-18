@@ -1,0 +1,298 @@
+{
+  "id": "relief-panels",
+  "name": "Relief Panels",
+  "version": "0.1.0",
+  "description": "Makes wall panels whose pattern follows a point you place: faceted reliefs and wave fins, as solids.",
+  "min_host_version": "0.67.0",
+  "capabilities": [
+    "commands@0.2",
+    "dialog@0.1"
+  ],
+  "runtime": {
+    "module": "plugin.wasm",
+    "commands": [
+      "sketch.create",
+      "sketch.create3d",
+      "sketch.finish",
+      "sketch.line",
+      "sketch.line3d",
+      "sketch.pattern.rectangular",
+      "sketch.spline3d",
+      "surface.loft",
+      "surface.patch",
+      "surface.stitch",
+      "timeline.group"
+    ],
+    "entries": [
+      {
+        "name": "facets",
+        "effect": "edit",
+        "dialog_hook": true,
+        "input_schema": {
+          "title": "Faceted Relief",
+          "type": "object",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-submit-label": "Create Panel",
+          "properties": {
+            "width": {
+              "type": "number",
+              "title": "Width",
+              "default": 1200,
+              "minimum": 50,
+              "maximum": 10000,
+              "unit": "mm",
+              "description": "The panel's width, along X.",
+              "x-solidcraft-section": "Panel"
+            },
+            "height": {
+              "type": "number",
+              "title": "Height",
+              "default": 2400,
+              "minimum": 50,
+              "maximum": 10000,
+              "unit": "mm",
+              "description": "The panel's height, along Y."
+            },
+            "back": {
+              "type": "number",
+              "title": "Back",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 500,
+              "unit": "mm",
+              "description": "The solid thickness behind the relief."
+            },
+            "centre_x": {
+              "type": "number",
+              "title": "Centre across",
+              "default": 45,
+              "minimum": 5,
+              "maximum": 95,
+              "unit": "%",
+              "description": "From the panel's left edge, as a share of its width.",
+              "x-solidcraft-section": "Pattern"
+            },
+            "centre_y": {
+              "type": "number",
+              "title": "Centre up",
+              "default": 42,
+              "minimum": 5,
+              "maximum": 95,
+              "unit": "%",
+              "description": "From the panel's bottom edge, as a share of its height."
+            },
+            "cells": {
+              "type": "integer",
+              "title": "Cells across",
+              "default": 16,
+              "minimum": 2,
+              "maximum": 40,
+              "description": "Cells over the width. The height gets as many as keep them close to square."
+            },
+            "reach": {
+              "type": "number",
+              "title": "Reach",
+              "default": 700,
+              "minimum": 10,
+              "maximum": 20000,
+              "unit": "mm",
+              "description": "How far from the centre the cells are drawn together."
+            },
+            "pull": {
+              "type": "number",
+              "title": "Pull",
+              "default": 60,
+              "minimum": 0,
+              "maximum": 85,
+              "unit": "%",
+              "description": "How much smaller cells are at the centre. 0 keeps an even grid."
+            },
+            "depth": {
+              "type": "number",
+              "title": "Fold depth",
+              "default": 60,
+              "minimum": 5,
+              "maximum": 150,
+              "unit": "%",
+              "description": "Each tip's height, as a share of the size of its cell.",
+              "x-solidcraft-section": "Relief"
+            },
+            "form": {
+              "type": "string",
+              "title": "Form",
+              "default": "peaks",
+              "oneOf": [
+                {
+                  "const": "peaks",
+                  "title": "Peaks"
+                },
+                {
+                  "const": "recesses",
+                  "title": "Recesses"
+                }
+              ]
+            }
+          }
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Model",
+            "label": "Faceted Relief"
+          }
+        ]
+      },
+      {
+        "name": "fins",
+        "effect": "edit",
+        "dialog_hook": true,
+        "input_schema": {
+          "title": "Wave Fins",
+          "type": "object",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-submit-label": "Create Panel",
+          "properties": {
+            "width": {
+              "type": "number",
+              "title": "Width",
+              "default": 1200,
+              "minimum": 50,
+              "maximum": 10000,
+              "unit": "mm",
+              "description": "The panel's width, along X.",
+              "x-solidcraft-section": "Panel"
+            },
+            "height": {
+              "type": "number",
+              "title": "Height",
+              "default": 2400,
+              "minimum": 50,
+              "maximum": 10000,
+              "unit": "mm",
+              "description": "The panel's height, along Y."
+            },
+            "back": {
+              "type": "number",
+              "title": "Back",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 500,
+              "unit": "mm",
+              "description": "The solid thickness behind the relief."
+            },
+            "centre_x": {
+              "type": "number",
+              "title": "Centre across",
+              "default": 33,
+              "minimum": 5,
+              "maximum": 95,
+              "unit": "%",
+              "description": "From the panel's left edge, as a share of its width.",
+              "x-solidcraft-section": "Waves"
+            },
+            "centre_y": {
+              "type": "number",
+              "title": "Centre up",
+              "default": 34,
+              "minimum": 5,
+              "maximum": 95,
+              "unit": "%",
+              "description": "From the panel's bottom edge, as a share of its height."
+            },
+            "second": {
+              "type": "boolean",
+              "title": "Second centre",
+              "default": true,
+              "description": "Rings from two centres add up where they meet and cancel out."
+            },
+            "second_x": {
+              "type": "number",
+              "title": "Second centre across",
+              "default": 70,
+              "minimum": 5,
+              "maximum": 95,
+              "unit": "%",
+              "description": "From the panel's left edge, as a share of its width.",
+              "x-solidcraft-visible-when": {
+                "field": "second",
+                "eq": true
+              }
+            },
+            "second_y": {
+              "type": "number",
+              "title": "Second centre up",
+              "default": 62,
+              "minimum": 5,
+              "maximum": 95,
+              "unit": "%",
+              "description": "From the panel's bottom edge, as a share of its height.",
+              "x-solidcraft-visible-when": {
+                "field": "second",
+                "eq": true
+              }
+            },
+            "wave": {
+              "type": "number",
+              "title": "Ring spacing",
+              "default": 200,
+              "minimum": 5,
+              "maximum": 10000,
+              "unit": "mm",
+              "description": "The distance from one ring to the next."
+            },
+            "sway": {
+              "type": "number",
+              "title": "Sway",
+              "default": 100,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%",
+              "description": "How far the front edges sway, as a share of the free space between fins. Fins never touch, even at 100."
+            },
+            "fins": {
+              "type": "integer",
+              "title": "Fins",
+              "default": 30,
+              "minimum": 3,
+              "maximum": 40,
+              "description": "Fins over the width.",
+              "x-solidcraft-section": "Fins"
+            },
+            "thickness": {
+              "type": "number",
+              "title": "Fin thickness",
+              "default": 11,
+              "minimum": 0.5,
+              "maximum": 500,
+              "unit": "mm",
+              "description": "A fin's thickness at the wall, along X."
+            },
+            "depth": {
+              "type": "number",
+              "title": "Fin depth",
+              "default": 80,
+              "minimum": 1,
+              "maximum": 1000,
+              "unit": "mm",
+              "description": "How far fins stand out from the wall. Crests are up to 15% deeper, troughs shallower."
+            }
+          }
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Model",
+            "label": "Wave Fins"
+          }
+        ]
+      }
+    ],
+    "limits": {
+      "fuel": 2000000000,
+      "memory_mib": 32,
+      "deadline_ms": 10000
+    }
+  }
+}

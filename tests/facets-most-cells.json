@@ -1,0 +1,12 @@
+{
+  "entry": "facets",
+  "description": "The most cells that fit in one run at the default size.",
+  "params": {
+    "cells": 19
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}

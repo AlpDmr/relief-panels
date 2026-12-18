@@ -1,0 +1,10 @@
+{
+  "entry": "fins",
+  "description": "The form's defaults make one solid with 30 fins.",
+  "params": {},
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}

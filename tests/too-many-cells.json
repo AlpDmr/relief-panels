@@ -1,0 +1,11 @@
+{
+  "entry": "facets",
+  "description": "More cells than one run can build are refused at their field.",
+  "params": {
+    "cells": 40
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "use at most"
+  }
+}
