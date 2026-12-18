@@ -300,8 +300,8 @@ fn commands(across: usize, up: usize) -> usize {
         let bottom = (0..across).map(|i| (i, 0));
         bottom.chain((1..up).map(move |j| (side, j))).filter(|(i, j)| (i + j) % 2 == class.parity).map(length)
     });
-    // A sketch, its chains, its end and its faces; four sides and the back; the stitch and the folder.
-    sketch_sizes(chains).iter().map(|chains| chains + 3).sum::<usize>() + 5 * 4 + 2
+    // A sketch, its chains, its end and its faces; four sides and the back; the stitch, the folder and the sketches' group and hiding.
+    sketch_sizes(chains).iter().map(|chains| chains + 3).sum::<usize>() + 5 * 4 + 4
 }
 
 #[cfg(test)]

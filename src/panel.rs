@@ -78,13 +78,15 @@ pub fn length(x: f64, y: f64) -> f64 {
 /// Runs the commands, and remembers the surfaces and timeline features on the way to one solid.
 pub struct Builder<'a> {
     host: &'a mut dyn Host,
+    /// The sketches' Browser keys: their ids as text.
+    sketches: Vec<String>,
     features: Vec<Value>,
     surfaces: Vec<String>,
 }
 
 impl<'a> Builder<'a> {
     pub fn new(host: &'a mut dyn Host) -> Self {
-        Builder { host, features: Vec::new(), surfaces: Vec::new() }
+        Builder { host, sketches: Vec::new(), features: Vec::new(), surfaces: Vec::new() }
     }
 
     pub fn run(&mut self, command: &str, params: Value) -> Result<Value> {
@@ -105,6 +107,7 @@ impl<'a> Builder<'a> {
 
     fn sketch_id(&mut self, reply: Value) -> Result<Value> {
         let id = reply.get("sketch").filter(|id| id.is_u64()).cloned().ok_or_else(|| Error::Host("the new sketch has no id".into()))?;
+        self.sketches.push(id.to_string());
         self.features.push(id.clone());
         Ok(id)
     }
@@ -155,7 +158,8 @@ impl<'a> Builder<'a> {
         self.fill_3d(&sketch, outlines.len())
     }
 
-    /// Sews the surfaces into one solid and puts every step in one timeline folder.
+    /// Sews the surfaces into one solid, and tidies up after the build: its sketches go hidden into
+    /// one Browser group, its steps into one timeline folder.
     pub fn close(mut self, name: &str) -> Result<String> {
         let reply = self.run("surface.stitch", json!({"bodies": self.surfaces, "body_name": name}))?;
         self.feature(&reply);
@@ -165,6 +169,8 @@ impl<'a> Builder<'a> {
         let body = names(&reply, "created_bodies", 1)?.remove(0);
         let features = std::mem::take(&mut self.features);
         self.run("timeline.group", json!({"name": body, "features": features}))?;
+        self.run("browser.group", json!({"folder": "sketches", "name": body, "items": self.sketches}))?;
+        self.run("browser.visibility", json!({"items": self.sketches, "visible": false}))?;
         Ok(body)
     }
 

@@ -9,8 +9,9 @@ Z 0 and its relief facing up.
 | **Faceted Relief** | A lattice of flat triangles, raised or recessed, whose cells crowd together around a centre. The rim stays straight. |
 | **Wave Fins** | Upright fins on a solid back. Their front edges sway with rings that spread from one or two centres. |
 
-Both are in the **Model** ribbon tab. Tick **Preview** in the form to see the panel while you change
-its values.
+Both are in the **Model** ribbon tab's **Plugins** group; when the group is full, open its menu and
+choose **Relief Panels**. The form's **Preview** shows the panel while you change its values. The
+sketches a panel is built from are kept, hidden, in one Browser group.
 
 ## Figures for the workshop
 

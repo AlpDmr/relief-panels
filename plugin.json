@@ -1,7 +1,7 @@
 {
   "id": "relief-panels",
   "name": "Relief Panels",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Makes wall panels whose pattern follows a point you place: faceted reliefs and wave fins, as solids.",
   "min_host_version": "0.66.0",
   "capabilities": [
@@ -11,6 +11,8 @@
   "runtime": {
     "module": "plugin.wasm",
     "commands": [
+      "browser.group",
+      "browser.visibility",
       "sketch.create",
       "sketch.create3d",
       "sketch.finish",
@@ -56,7 +58,7 @@
             },
             "back": {
               "type": "number",
-              "title": "Back",
+              "title": "Back thickness",
               "default": 20,
               "minimum": 1,
               "maximum": 500,
@@ -71,7 +73,7 @@
               "maximum": 95,
               "unit": "%",
               "description": "From the panel's left edge, as a share of its width.",
-              "x-solidcraft-section": "Pattern"
+              "x-solidcraft-section": "Lattice"
             },
             "centre_y": {
               "type": "number",
@@ -175,7 +177,7 @@
             },
             "back": {
               "type": "number",
-              "title": "Back",
+              "title": "Back thickness",
               "default": 20,
               "minimum": 1,
               "maximum": 500,
