@@ -29,6 +29,9 @@ jobs:
         with:
           tool: wasm-tools@1.263.0
 
+      - name: Unit tests
+        run: cargo test --locked
+
       - name: Build
         run: scripts/build.sh
 

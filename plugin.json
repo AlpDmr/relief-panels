@@ -4,6 +4,9 @@
   "version": "0.2.1",
   "description": "Makes wall panels, and whole walls of them, whose pattern follows a point you place: faceted reliefs and wave fins, as solids.",
   "min_host_version": "0.67.0",
+  "updates": {
+    "github": "AlpDmr/relief-panels"
+  },
   "capabilities": [
     "commands@0.2",
     "dialog@0.1"

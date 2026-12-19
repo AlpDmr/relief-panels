@@ -3,6 +3,17 @@
 A [SolidCraft](https://github.com/tangency-labs/solidcraft) plugin that makes wall panels whose
 pattern follows a point you place, one at a time or as a whole wall. Each panel is one closed solid.
 
+| Faceted Wall | Fin Wall |
+|---|---|
+| ![Three panels of one faceted relief](docs/faceted-wall.png) | ![Three panels of wave fins](docs/fin-wall.png) |
+
+## Install
+
+Download `relief-panels.zip` from the [latest release](https://github.com/AlpDmr/relief-panels/releases/latest).
+In SolidCraft, open the **Model** tab's **Plugins** menu, choose **Install plugin…** and pick the zip. SolidCraft offers later releases as updates.
+
+## Commands
+
 | Command | What it makes |
 |---|---|
 | **Faceted Relief** | A lattice of flat triangles, raised or recessed, whose cells crowd together around a centre. The rim stays straight. |
