@@ -65,6 +65,8 @@ solidcraft-cli plugin check dist/relief-panels
 solidcraft-cli plugin test dist/relief-panels --require-cases
 ```
 
+Made from the [SolidCraft plugin template](https://github.com/AlpDmr/solidcraft-plugin-template).
+
 ## Licence
 
 MIT or Apache-2.0, at your option.
