@@ -11,6 +11,12 @@ use crate::panel::{Builder, Error, Host, Layout, MAX_COMMANDS, Point, Result, Si
 /// that meet. A chain of n triangles, corner to corner, has fewer than 5n.
 const PLANES_PER_SKETCH: usize = 250;
 
+/// The step in which points leave the even lattice, in mm and as a share of an even cell; the
+/// smaller one counts. Far from the centre the pull fades to nearly nothing, and facets that are
+/// almost, but not quite, in one plane don't stitch: with steps they are in one plane or clearly not.
+const STEP_MM: f64 = 0.5;
+const STEP_OF_CELL: f64 = 0.02;
+
 /// The checked values of a form, before the lattice is worked out.
 pub struct Plan {
     layout: Layout,
@@ -62,6 +68,16 @@ impl Plan {
         json!({"cells": {"hint": format!("{} facets", self.facets())}})
     }
 
+    /// The size of a cell of the even lattice: the mean of its width and height.
+    fn even_cell(&self) -> f64 {
+        let panel = self.layout.panel();
+        (panel.width / self.cells[0] as f64 + panel.height / self.cells[1] as f64) / 2.0
+    }
+
+    fn step(&self) -> f64 {
+        STEP_MM.min(self.even_cell() * STEP_OF_CELL)
+    }
+
     /// The lattice points of all the panels, row by row, before they are raised.
     fn flat(&self) -> Vec<[f64; 2]> {
         let Layout { size, across, up, .. } = self.layout;
@@ -80,15 +96,15 @@ impl Plan {
         let at = |i: usize, j: usize| free[j * (columns + 1) + i];
         let panel = self.layout.panel();
         let fit = |v: f64, from: f64, to: f64, k: usize, length: f64| (k as f64 + (v - from) / (to - from)) * length;
+        let step = self.step();
         let mut flat = Vec::with_capacity(free.len());
         for j in 0..=rows {
             for i in 0..=columns {
                 let (k, l) = ((i / n).min(across - 1), (j / m).min(up - 1));
                 let p = at(i, j);
-                flat.push([
-                    fit(p[0], at(k * n, j)[0], at((k + 1) * n, j)[0], k, panel.width),
-                    fit(p[1], at(i, l * m)[1], at(i, (l + 1) * m)[1], l, panel.height),
-                ]);
+                let x = fit(p[0], at(k * n, j)[0], at((k + 1) * n, j)[0], k, panel.width);
+                let y = fit(p[1], at(i, l * m)[1], at(i, (l + 1) * m)[1], l, panel.height);
+                flat.push([in_steps(x, size.width * i as f64 / columns as f64, step), in_steps(y, size.height * j as f64 / rows as f64, step)]);
             }
         }
         flat
@@ -99,6 +115,7 @@ impl Plan {
         let (across, up) = (self.cells[0] * self.layout.across, self.cells[1] * self.layout.up);
         let at = |i: usize, j: usize| j * (across + 1) + i;
         let flat = self.flat();
+        let (step, even_height) = (self.step(), self.depth * self.even_cell());
         let span = |a: usize, b: usize| length(flat[a][0] - flat[b][0], flat[a][1] - flat[b][1]);
         let (mut smallest, mut largest, mut deepest) = (f64::INFINITY, 0.0_f64, 0.0_f64);
         let mut points: Vec<Point> = flat.iter().map(|p| [p[0], p[1], 0.0]).collect();
@@ -109,8 +126,9 @@ impl Plan {
                 smallest = smallest.min(cell);
                 largest = largest.max(cell);
                 if (i + j) % 2 == 1 {
-                    points[at(i, j)][2] = self.depth * cell;
-                    deepest = deepest.max(self.depth * cell);
+                    let height = in_steps(self.depth * cell, even_height, step);
+                    points[at(i, j)][2] = height;
+                    deepest = deepest.max(height);
                 }
             }
         }
@@ -270,6 +288,11 @@ fn slide(p: [f64; 2], centre: [f64; 2], size: Size, reach: f64, pull: f64) -> [f
     [centre[0] + d[0] * scale, centre[1] + d[1] * scale]
 }
 
+/// `v` moved to the nearest whole number of steps from its place in the even lattice.
+fn in_steps(v: f64, even: f64, step: f64) -> f64 {
+    even + ((v - even) / step).round() * step
+}
+
 /// The area of a triangle seen from the front: negative when its corners run clockwise.
 fn plan_area([a, b, c]: &[Point; 3]) -> f64 {
     ((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2.0
@@ -398,6 +421,31 @@ mod tests {
         assert!((even.smallest_cell - 75.0).abs() < 1e-6 && (even.largest_cell - 75.0).abs() < 1e-6);
         let pulled = single(json!({"pull": 60})).unwrap();
         assert!(pulled.smallest_cell < 40.0 && pulled.largest_cell > 90.0);
+    }
+
+    #[test]
+    fn neighbours_out_of_reach_share_a_plane_or_clearly_do_not() {
+        for params in [
+            json!({"cells": 9, "reach": 200}),
+            json!({"cells": 12, "reach": 100, "pull": 20}),
+            json!({"width": 60, "height": 90, "cells": 6, "reach": 10}),
+        ] {
+            let f = single(params).unwrap();
+            let ([n, m], step) = (f.plan.cells, f.plan.step());
+            let mut still = 0;
+            for j in 0..=m {
+                for i in 0..=n {
+                    let p = f.point(i, j);
+                    let even = [f.plan.layout.size.width * i as f64 / n as f64, f.plan.layout.size.height * j as f64 / m as f64];
+                    for (v, even) in [(p[0], even[0]), (p[1], even[1])] {
+                        let moved = (v - even).abs();
+                        assert!(moved < 1e-6 || moved > step * 0.999, "{moved}");
+                        still += usize::from(moved < 1e-6);
+                    }
+                }
+            }
+            assert!(still > (n + 1) * (m + 1) / 2);
+        }
     }
 
     #[test]

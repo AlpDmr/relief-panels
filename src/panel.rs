@@ -172,10 +172,11 @@ pub fn merged(mut a: Value, b: Value) -> Value {
     a
 }
 
-/// A coordinate to a hundred-thousandth of a millimetre, so points shared by two outlines are
-/// given to SolidCraft as the same number.
+/// A coordinate to a millionth of a micrometre, so points shared by two outlines are given to
+/// SolidCraft as the same number. Anything coarser tilts facets that should share a plane by about
+/// as much as SolidCraft's own tolerance, and the stitch then finds gaps between them.
 pub fn tidy(v: f64) -> f64 {
-    let v = (v * 1e5).round() / 1e5;
+    let v = (v * 1e9).round() / 1e9;
     if v == 0.0 { 0.0 } else { v }
 }
 

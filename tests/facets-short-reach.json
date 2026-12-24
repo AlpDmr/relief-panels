@@ -1,0 +1,13 @@
+{
+  "entry": "facets",
+  "description": "A short reach leaves most facets almost in one plane; SolidCraft 0.71 refused to stitch them.",
+  "params": {
+    "cells": 6,
+    "reach": 100
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}

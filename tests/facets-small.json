@@ -1,0 +1,16 @@
+{
+  "entry": "facets",
+  "description": "A small panel, whose points move in smaller steps.",
+  "params": {
+    "width": 60,
+    "height": 90,
+    "cells": 6,
+    "reach": 20,
+    "back": 3
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}

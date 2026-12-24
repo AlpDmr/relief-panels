@@ -1,0 +1,17 @@
+{
+  "entry": "facet-wall",
+  "description": "A short reach over two panels.",
+  "params": {
+    "cells": 6,
+    "reach": 150,
+    "pull": 40,
+    "width": 2400,
+    "height": 1200,
+    "panels_across": 2
+  },
+  "expect": {
+    "model": {
+      "body_count": 2
+    }
+  }
+}

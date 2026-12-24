@@ -1,0 +1,14 @@
+{
+  "entry": "facets",
+  "description": "A short reach with more cells, where SolidCraft missed facets that lay almost in one plane.",
+  "params": {
+    "cells": 12,
+    "reach": 200,
+    "pull": 20
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    }
+  }
+}
